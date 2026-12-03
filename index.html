@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Bastion TD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="main">
+    <div id="hud">
+      <div class="hud-left">
+        <span class="hud-item gold"><span class="hud-label">GOLD</span><span id="hudGold">0</span></span>
+        <span class="hud-item lives"><span class="hud-label">CORE</span><span id="hudLives">0</span></span>
+        <span class="hud-item wave"><span class="hud-label">WAVE</span><span id="hudWave">0 / 20</span></span>
+        <span class="hud-item foes"><span class="hud-label">HOSTILES</span><span id="hudFoes">0</span></span>
+      </div>
+      <div class="hud-right">
+        <button id="btnSpeed" class="hbtn" data-tip="Toggle game speed (F)">1&times;</button>
+        <button id="btnPause" class="hbtn" data-tip="Pause / resume (P)">II</button>
+        <button id="btnMute" class="hbtn" data-tip="Sound on / off (M)">SOUND ON</button>
+        <button id="btnRestart" class="hbtn" data-tip="Restart the run">RESTART</button>
+      </div>
+    </div>
+
+    <div id="stage">
+      <canvas id="game" width="960" height="600"></canvas>
+
+      <div id="tip"></div>
+
+      <div id="menuOverlay" class="overlay">
+        <div class="panel-card">
+          <div class="logo-top">NEON</div>
+          <h1 class="logo">BASTION <span>TD</span></h1>
+          <p class="tagline">Hold the grid. Twenty waves of hostiles are coming for the core.</p>
+          <div class="menu-cols">
+            <div class="menu-box">
+              <h3>HOW TO PLAY</h3>
+              <p>Pick a tower from the build panel, then click a glowing pad to place it. Enemies follow the lit track &mdash; stop them before they reach the core on the right.</p>
+              <p>Earn gold for every kill. Upgrade towers to level 3, sell them at 70% refund, and call waves early to bank bonus gold.</p>
+            </div>
+            <div class="menu-box">
+              <h3>ARSENAL</h3>
+              <p><b class="c-blaster">BLASTER</b> &mdash; rapid fire all-rounder.</p>
+              <p><b class="c-frost">CRYO SPIRE</b> &mdash; slows enemies (blocked by shields).</p>
+              <p><b class="c-sniper">LANCE SNIPER</b> &mdash; huge range, targets the toughest.</p>
+              <p><b class="c-mortar">MORTAR POD</b> &mdash; splash damage for swarms.</p>
+            </div>
+          </div>
+          <button id="btnStart" class="big-btn">DEPLOY DEFENSE</button>
+          <p class="tiny">Mouse to build &middot; Keys 1-4 select tower &middot; Space calls wave &middot; P pause &middot; F speed</p>
+        </div>
+      </div>
+
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="panel-card small">
+          <h2 class="ov-title">PAUSED</h2>
+          <button id="btnResume" class="big-btn">RESUME</button>
+          <button id="btnRestart2" class="ghost-btn">RESTART RUN</button>
+          <button id="btnMenu2" class="ghost-btn">MAIN MENU</button>
+        </div>
+      </div>
+
+      <div id="endOverlay" class="overlay hidden">
+        <div class="panel-card small">
+          <h2 id="endTitle" class="ov-title">VICTORY</h2>
+          <p id="endSub" class="tagline"></p>
+          <div id="endStats" class="end-stats"></div>
+          <button id="btnAgain" class="big-btn">PLAY AGAIN</button>
+          <button id="btnMenu3" class="ghost-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <div class="p-box wave-box">
+      <div class="p-head"><span id="wavePhase">STANDBY</span><span id="callTimer"></span></div>
+      <div id="nextPreview" class="preview">Press DEPLOY DEFENSE to begin.</div>
+      <button id="btnCall" class="call-btn" disabled>CALL WAVE</button>
+    </div>
+
+    <div class="p-box">
+      <div class="p-title">BUILD TOWER</div>
+      <div id="cards">
+        <button class="card" data-type="blaster" data-tip="Rapid-fire turret. Reliable damage against everything. Hotkey 1">
+          <span class="card-name c-blaster">BLASTER</span>
+          <span class="card-cost">50 G</span>
+          <span class="card-stats">DMG 7 &middot; RNG 110 &middot; FAST</span>
+        </button>
+        <button class="card" data-type="frost" data-tip="Slows enemies by 40%. Shields block the slow until broken. Hotkey 2">
+          <span class="card-name c-frost">CRYO SPIRE</span>
+          <span class="card-cost">60 G</span>
+          <span class="card-stats">SLOW 40% &middot; RNG 100</span>
+        </button>
+        <button class="card" data-type="sniper" data-tip="Long-range lance. Slow shots, huge damage, hunts the toughest target. Hotkey 3">
+          <span class="card-name c-sniper">LANCE SNIPER</span>
+          <span class="card-cost">100 G</span>
+          <span class="card-stats">DMG 45 &middot; RNG 215</span>
+        </button>
+        <button class="card" data-type="mortar" data-tip="Lobbed shells that explode for splash damage. Best against packed swarms. Hotkey 4">
+          <span class="card-name c-mortar">MORTAR POD</span>
+          <span class="card-cost">90 G</span>
+          <span class="card-stats">DMG 16 AoE &middot; RNG 135</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-box" id="selBox">
+      <div class="p-title">SELECTED</div>
+      <div id="selEmpty" class="sel-empty">No tower selected.<br>Click a placed tower to inspect, upgrade or sell it.</div>
+      <div id="selInfo" class="hidden">
+        <div class="sel-head"><span id="selName">BLASTER</span><span id="selLevel">LV 1</span></div>
+        <div id="selStats" class="sel-stats"></div>
+        <button id="btnUpgrade" class="up-btn">UPGRADE</button>
+        <button id="btnSell" class="sell-btn">SELL</button>
+      </div>
+    </div>
+
+    <div class="p-box legend">
+      <div class="p-title">INTEL</div>
+      <p><span class="dot d-grunt"></span>Stinger &mdash; standard hostile</p>
+      <p><span class="dot d-runner"></span>Dart &mdash; very fast, fragile</p>
+      <p><span class="dot d-swarm"></span>Mite &mdash; tiny, comes in swarms</p>
+      <p><span class="dot d-tank"></span>Bulwark &mdash; slow armored heavy</p>
+      <p><span class="dot d-shield"></span>Aegis &mdash; shield blocks slow</p>
+      <p><span class="dot d-boss"></span>JUGGERNAUT &mdash; wave 10 &amp; 20 boss</p>
+    </div>
+  </aside>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
